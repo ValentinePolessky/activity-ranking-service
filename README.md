@@ -64,6 +64,130 @@ Tests use a separate `activity_test` database and a fake Open-Meteo server, so t
 2. `activityRanking` takes the chosen place's ID. It uses stored weather if it is under 6 hours old; otherwise it fetches and saves a new forecast.
 3. Each activity gets a score from 0 to 100 per day, with reasons. Its weekly score is the average of its best 3 days.
 
+## Architecture
+
+```mermaid
+flowchart TB
+    client([API client])
+
+    subgraph service[Node.js service]
+        api["GraphQL API<br/>src/graphql"]
+        ranking["Ranking<br/>src/ranking.ts<br/>shares simultaneous loads"]
+        places["Places<br/>src/places<br/>search, lookup, terrain"]
+        forecast["Forecast<br/>src/forecast<br/>6 h and 24 h rules"]
+        scoring["Scoring<br/>src/scoring<br/>pure functions"]
+        storage["Storage<br/>src/storage"]
+        openmeteo["Open-Meteo client<br/>src/openmeteo"]
+    end
+
+    db[("PostgreSQL<br/>places, daily weather")]
+    external["Open-Meteo<br/>geocoding, elevation,<br/>forecast, marine"]
+
+    client --> api
+    api -->|activityRanking| ranking
+    api -->|searchPlaces| places
+    ranking --> places
+    ranking --> forecast
+    ranking --> scoring
+    places --> storage
+    places --> openmeteo
+    forecast --> storage
+    forecast --> openmeteo
+    storage --> db
+    openmeteo --> external
+```
+
+Scoring never touches the database or the network. It takes weather in and returns scores, so rules can change and be tested alone.
+
+## Request flows
+
+### First ranking of a new place
+
+```mermaid
+sequenceDiagram
+    actor Client
+    participant API as Service
+    participant DB as PostgreSQL
+    participant OM as Open-Meteo
+
+    Client->>API: searchPlaces("Lisbon")
+    API->>OM: Search by name
+    OM-->>API: Matching places
+    API-->>Client: IDs, regions, countries
+
+    Client->>API: activityRanking(placeId)
+    API->>DB: Find place
+    DB-->>API: Not stored
+    API->>OM: Place by ID
+    OM-->>API: Coordinates, timezone
+    API->>OM: Height of 50 points within 25 km
+    OM-->>API: Elevations
+    API->>DB: Save place and ski ground height
+    API->>DB: Load stored weather
+    DB-->>API: None
+    par Town
+        API->>OM: 8-day forecast
+        OM-->>API: Daily weather
+    and Sea
+        API->>OM: 8-day wave forecast
+        OM-->>API: Waves, or nulls inland
+    and Ski ground, if hilly enough
+        API->>OM: 8-day forecast at that height
+        OM-->>API: Snow, wind, temperature
+    end
+    API->>DB: Save each source in its own transaction
+    API->>API: Score 7 days and rank
+    API-->>Client: Ranking
+```
+
+### Later requests: fresh or stale
+
+```mermaid
+sequenceDiagram
+    actor Client
+    participant API as Service
+    participant DB as PostgreSQL
+    participant OM as Open-Meteo
+
+    Client->>API: activityRanking(placeId)
+    Note over API: Simultaneous requests for<br/>one place share this load
+    API->>DB: Load place and weather
+    DB-->>API: Both stored
+    alt Under 6 hours old
+        Note over API: Use stored weather
+    else 6 hours old or more
+        API->>OM: Fetch the stale sources
+        OM-->>API: New forecast
+        API->>DB: Replace stored weather
+    end
+    API->>API: Score 7 days and rank
+    API-->>Client: Ranking, isStale: false
+```
+
+### When Open-Meteo is down
+
+```mermaid
+sequenceDiagram
+    actor Client
+    participant API as Service
+    participant DB as PostgreSQL
+    participant OM as Open-Meteo
+
+    Client->>API: activityRanking(placeId)
+    API->>DB: Load place and weather
+    DB-->>API: Weather 6 hours old or more
+    API->>OM: Fetch the stale sources
+    OM--xAPI: Error, rate limit or 5 s timeout
+    alt Stored weather is at most 24 hours old
+        API->>API: Score 7 days and rank
+        API-->>Client: Ranking, isStale: true
+    else Older than 24 hours
+        API-->>Client: Error UPSTREAM_UNAVAILABLE
+    end
+```
+
+Each source is handled separately. If only the sea or ski ground forecast is lost, that one activity is marked `DATA_UNAVAILABLE` and the rest are still ranked. Losing the town forecast is an error, because both kinds of sightseeing need it.
+
 ## Decisions that shape the results
 
 - **Scored for the average recreational visitor.** Surfing is best at 1-2 m waves and 0 above 4 m, a range taken from surf forums and a surf report guide. Days with waves of 2.5 m or more are flagged for experienced surfers only. This is **not safety advice**.
