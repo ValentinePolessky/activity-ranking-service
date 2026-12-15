@@ -78,18 +78,19 @@ Weekly scores on 15 Dec 2026:
 
 | Place | Skiing | Surfing | Outdoor | Indoor |
 |---|---|---|---|---|
-| Chamonix | **90** | not applicable | 68 | 77 |
-| Lisbon | not applicable | 70 | 65 | **83** |
-| Biarritz | not applicable | 62 | 64 | **80** |
-| Denver | not applicable | not applicable | 64 | **78** |
-| Amsterdam | not applicable | not applicable | 55 | **78** |
+| Chamonix | **90** | not applicable | 68 | 62 |
+| Lisbon | not applicable | **70** | 65 | 68 |
+| Biarritz | not applicable | 62 | 64 | **65** |
+| Denver | not applicable | not applicable | **64** | 63 |
+| Amsterdam | not applicable | not applicable | 55 | **63** |
 
 The first request for a place took 120-590 ms, and a repeat from storage 4-24 ms.
 
-**What this shows:** indoor sightseeing wins too easily. It starts at 60 and gains points in bad weather, and the weekly score then picks its best 3 days, which are the worst days outside. Lisbon scores 98 for outdoor sightseeing on the first day, yet indoor still wins the week. Lowering the indoor base is the likely fix; it is one number in [src/scoring/thresholds.ts](src/scoring/thresholds.ts).
+**What we changed after this check:** indoor sightseeing first had a base score of 60 and came first in four of these five places. Its best days are the worst days outside, so the best-3-days rule favours it. We lowered the base to 45.
 
 ## Known limits
 
+- Several weekly scores are only a few points apart. Treat those as close calls, and look at the daily scores.
 - High ground does not prove that ski lifts exist, and surfing uses the sea point nearest the town, not a known surf spot.
 - Scoring thresholds are judgement calls, checked against a few guides and forum posts.
 - Place search calls Open-Meteo every time; only ranked places and their weather are stored.

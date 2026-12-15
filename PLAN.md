@@ -47,7 +47,7 @@ test/          fake Open-Meteo and integration tests
 
 ### 4. `feat(scoring): score sightseeing and rank the week`
 - Outdoor and indoor rules, best-3-days average, ranking with unavailable activities last, and a fixed tie order.
-- **Tests:** indoor stays within 60-85 unless travel is unsafe; fewer than 3 scored days gives null; ties are repeatable.
+- **Tests:** indoor stays within 45-70 unless travel is unsafe; fewer than 3 scored days gives null; ties are repeatable.
 - **Decisions:** Q1, Q2, Q6, Q10.
 
 ### 5. `feat(storage): add schema and queries for places and weather`
@@ -88,6 +88,6 @@ test/          fake Open-Meteo and integration tests
 | Risk | Handling |
 |---|---|
 | Surf scores judge open-sea height, while surfers quote the breaking wave face | Accepted and documented. Check in commit 10; thresholds sit in one file. |
-| Indoor sightseeing wins too often with its base of 60 | **Confirmed in commit 10:** it won in 4 of 5 places. Lowering the base needs a product decision; see the README. |
+| Indoor sightseeing wins too often with its base of 60 | **Happened in commit 10:** it won in 4 of 5 places. Fixed afterwards by lowering the base to 45, which leaves it first in 2 of 5. |
 | Terrain sampling uses up the free quota during development | Tests use the fake server; only commits 7 and 10 call the real API |
 | During an outage, each request waits for the timeout before using stale data | Accepted at this scale; a pause between retries is the next step |

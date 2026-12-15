@@ -26,7 +26,7 @@ All decisions below are agreed as of 15 Dec 2026. Section 3 holds the scoring th
 | 7 | Do we judge the town or its surroundings? | The town, plus higher ground nearby for skiing | On 15 Dec Chamonix had 0.16 m of snow at town level and 1.05 m at 2500 m. Town-only scoring would get famous ski towns wrong. | Town only (simplest); real resorts and beaches (needs a second data source) | More calls and storage. Surfing is still judged at the town's nearest sea grid cell. |
 | 8 | How far and how high for skiing? | 25 km radius, 90th percentile of sampled heights | Gives about 2900 m for Chamonix and 2300 m for Innsbruck. The highest point sampled within 10 km of Chamonix is 3885 m, above normal skiing. | 10 km; 50 km; fixed height above town | Straight-line distance; Denver's resorts are missed |
 | 9 | When is skiing not applicable? | When ski ground is less than about 300 m above the lowest sampled terrain | Stops flat, snowy cities ranking for skiing. Relief is a permanent fact, so Chamonix in July scores low but does not vanish. | Needs snow this week (mixes "never" with "not now"); always applicable | Small local hills are excluded; hills do not prove lifts exist |
-| 10 | What makes a good indoor day? | Base of 60, rising to 85 as outdoor conditions worsen, dropping only when travel is unsafe | Indoor is always a fair option and should win on rainy days | Opposite of outdoor (a hurricane becomes a perfect museum day); constant; travel comfort only | Depends on the outdoor score. Other activities must beat about 60 to outrank it. |
+| 10 | What makes a good indoor day? | Base of 45, rising to 70 as outdoor conditions worsen, dropping only when travel is unsafe | Indoor is always a fair option and should win on rainy days | Opposite of outdoor (a hurricane becomes a perfect museum day); constant; travel comfort only | Depends on the outdoor score. We started with a base of 60, but indoor then ranked first in 4 of 5 real cities, even in weeks with excellent outdoor days. With 45 it leads in 2 of 5. |
 
 ### Input and reliability
 
@@ -76,7 +76,7 @@ Values between the points are interpolated. Factors multiply, so one terrible fa
 | Skiing (at ski ground) | Snow depth 60 cm or more, gusts under 40 km/h, maximum below 2°C | Depth under 10 cm or gusts over 80 km/h; warmth lowers the score but never to 0 |
 | Surfing | Waves 1-2 m, period 10 s or more, gusts under 25 km/h | Waves under 0.3 m or over 4 m; short period and wind lower the score |
 | Outdoor sightseeing | Feels like 15-25°C, dry, mostly sunny, gusts under 30 km/h | Feels below -10°C or above 38°C, thunderstorm, or gusts over 80 km/h |
-| Indoor sightseeing | 60 + 25 x (1 - outdoor / 100) | Never 0; capped at 20 for thunderstorms, gusts over 90 km/h or 20 cm or more of new snow |
+| Indoor sightseeing | 45 + 25 x (1 - outdoor / 100) | Never 0; capped at 20 for thunderstorms, gusts over 90 km/h or 20 cm or more of new snow |
 
 On wave height alone, a 3 m day scores 50.
 

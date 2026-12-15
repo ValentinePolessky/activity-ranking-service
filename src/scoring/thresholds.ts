@@ -27,7 +27,7 @@ export const OUTDOOR = {
 export const EXPERIENCED_WAVE_HEIGHT_M = 2.5;
 
 export const INDOOR = {
-  base: 60,
+  base: 45,
   badWeatherBoost: 25,
   poorOutdoorScore: 50,
   unsafeCap: 20,

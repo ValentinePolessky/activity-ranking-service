@@ -34,9 +34,9 @@ describe('outdoor sightseeing', () => {
 
 describe('indoor sightseeing', () => {
   test.each([
-    [{}, 60, 'GOOD_CONDITIONS'],
-    [{ precipitationMm: 15 }, 80, 'POOR_OUTDOOR_WEATHER'],
-    [{ windGustMaxKmh: 85 }, 85, 'POOR_OUTDOOR_WEATHER'],
+    [{}, 45, 'GOOD_CONDITIONS'],
+    [{ precipitationMm: 15 }, 65, 'POOR_OUTDOOR_WEATHER'],
+    [{ windGustMaxKmh: 85 }, 70, 'POOR_OUTDOOR_WEATHER'],
     [{ windGustMaxKmh: 91 }, 20, 'UNSAFE_TRAVEL'],
     [{ snowfallCm: 20 }, 20, 'UNSAFE_TRAVEL'],
     [{ weatherCode: 99 }, 20, 'UNSAFE_TRAVEL'],
@@ -72,7 +72,7 @@ describe('ranking', () => {
     });
     expect(ranking.map(({ activity, score }) => [activity, score])).toEqual([
       ['SKIING', 100],
-      ['INDOOR_SIGHTSEEING', 80],
+      ['INDOOR_SIGHTSEEING', 65],
       ['OUTDOOR_SIGHTSEEING', 20],
       ['SURFING', null],
     ]);
