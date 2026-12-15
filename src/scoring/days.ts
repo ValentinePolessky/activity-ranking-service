@@ -1,6 +1,7 @@
 import { readCurve } from './curve.ts';
 import {
   EXPERIENCED_WAVE_HEIGHT_M,
+  INDOOR,
   OUTDOOR,
   SKIING,
   SURFING,
@@ -69,7 +70,7 @@ export function scoreSurfing(sea: WeatherDay, town: WeatherDay): DayScore {
   );
 }
 
-export function isThunderstorm(weatherCode: number): boolean {
+function isThunderstorm(weatherCode: number): boolean {
   return THUNDERSTORM_CODES.includes(weatherCode);
 }
 
@@ -106,4 +107,28 @@ export function scoreOutdoor(town: WeatherDay): DayScore {
     { value: readCurve(OUTDOOR.gustKmh, windGustMaxKmh), reason: 'STRONG_WIND' },
     { value: readCurve(OUTDOOR.sunshineShare, sunshineShare), reason: 'OVERCAST' },
   ]);
+}
+
+/** Indoor plans are always fair, better when it is poor outside, and bad only when travel is unsafe. */
+export function scoreIndoor(town: WeatherDay, outdoor: DayScore): DayScore {
+  const { date, weatherCode, snowfallCm, windGustMaxKmh } = town;
+  const conditions = { weatherCode, snowfallCm, windGustMaxKmh };
+  if (
+    outdoor.score === null ||
+    weatherCode === null ||
+    snowfallCm === null ||
+    windGustMaxKmh === null
+  ) {
+    return unscored(date, conditions);
+  }
+  const score = Math.round(INDOOR.base + INDOOR.badWeatherBoost * (1 - outdoor.score / 100));
+  const unsafe =
+    isThunderstorm(weatherCode) ||
+    windGustMaxKmh > INDOOR.unsafeGustKmh ||
+    snowfallCm >= INDOOR.unsafeSnowfallCm;
+  if (unsafe) {
+    return { date, conditions, score: Math.min(score, INDOOR.unsafeCap), reasons: ['UNSAFE_TRAVEL'] };
+  }
+  const poorOutside = outdoor.score < INDOOR.poorOutdoorScore;
+  return { date, conditions, score, reasons: [poorOutside ? 'POOR_OUTDOOR_WEATHER' : 'GOOD_CONDITIONS'] };
 }
