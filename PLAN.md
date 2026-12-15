@@ -58,10 +58,10 @@ test/          fake Open-Meteo and integration tests
 - **Decisions:** Q14, fetch 8 days.
 
 ### 7. `feat(places): resolve places and their ski ground`
-- Live search. On first use of an ID: look it up, sample 25 terrain points within 25 km, and save the 90th percentile and the lowest height.
+- Live search. On first use of an ID: look it up, sample 50 terrain points within 25 km, and save the 90th percentile and the lowest height.
 - If terrain fails, save the place without it, return skiing as `DATA_UNAVAILABLE`, and try again on the next request.
 - **Tests:** terrain is fetched once per place; flat terrain gives `NOT_ENOUGH_RELIEF`; unknown IDs give a clear error.
-- **Check:** compare 25 sample points with the 60 used for the figures in Q8. Raise the count if Chamonix or Innsbruck moves by more than about 200 m.
+- **Check (done):** 25 points moved Chamonix by about 420 m from the Q8 figure, over our 200 m limit, so the sample is 50 points.
 - **Decisions:** Q7, Q8, Q9, Q11, terrain kept once.
 
 ### 8. `feat(forecast): refresh stale weather on request`

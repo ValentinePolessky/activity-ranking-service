@@ -24,7 +24,7 @@ All decisions below are agreed as of 15 Dec 2026. Section 3 holds the scoring th
 | 5 | Who are we scoring for? | The average recreational visitor. For surfing: best at 1-2 m waves, 0 above 4 m. | Fits someone typing a city name. The wave range comes from surf forums and a surf report guide, where posters favour a 4-6 ft face or about head high; see the evidence in section 3. | Enthusiasts (best at 3-5 m, 0 above 7 m): considered because performance marketing may bring in people already interested, but it gives top scores to seas the guide calls experienced-only or hazardous. Skill level as input: not requested. | Expert days are underrated. Revisit if launch users turn out to be mostly enthusiasts. |
 | 6 | What if an activity is impossible somewhere? | Always return all 4. Impossible ones have no score, a reason, and sit last. | "Never here" differs from "bad this week". Open-Meteo returns null waves inland with no error, so a 0 would disguise missing data. | Score 0; leave it out | Score is nullable |
 | 7 | Do we judge the town or its surroundings? | The town, plus higher ground nearby for skiing | On 15 Dec Chamonix had 0.16 m of snow at town level and 1.05 m at 2500 m. Town-only scoring would get famous ski towns wrong. | Town only (simplest); real resorts and beaches (needs a second data source) | More calls and storage. Surfing is still judged at the town's nearest sea grid cell. |
-| 8 | How far and how high for skiing? | 25 km radius, 90th percentile of sampled heights | Gives 2863 m for Chamonix and 2300 m for Innsbruck. The highest point sampled within 10 km of Chamonix is 3885 m, above normal skiing. | 10 km; 50 km; fixed height above town | Straight-line distance; Denver's resorts are missed |
+| 8 | How far and how high for skiing? | 25 km radius, 90th percentile of sampled heights | Gives about 2900 m for Chamonix and 2300 m for Innsbruck. The highest point sampled within 10 km of Chamonix is 3885 m, above normal skiing. | 10 km; 50 km; fixed height above town | Straight-line distance; Denver's resorts are missed |
 | 9 | When is skiing not applicable? | When ski ground is less than about 300 m above the lowest sampled terrain | Stops flat, snowy cities ranking for skiing. Relief is a permanent fact, so Chamonix in July scores low but does not vanish. | Needs snow this week (mixes "never" with "not now"); always applicable | Small local hills are excluded; hills do not prove lifts exist |
 | 10 | What makes a good indoor day? | Base of 60, rising to 85 as outdoor conditions worsen, dropping only when travel is unsafe | Indoor is always a fair option and should win on rainy days | Opposite of outdoor (a hurricane becomes a perfect museum day); constant; travel comfort only | Depends on the outdoor score. Other activities must beat about 60 to outrank it. |
 
@@ -60,7 +60,7 @@ Open-Meteo terms, checked 15 Dec 2026: the free API is for non-commercial use, u
 
 **Look up terrain once per place and keep it.**
 - Why: terrain does not change, and lookups use quota quickly. We were rate-limited after 10 requests of 60 points, which fits each point counting as one call.
-- Rejected: every 6 hours with the weather (about 112 calls per place a day instead of 12, so about 90 places a day instead of 800); every 30 days (one more expiry rule for data that does not change).
+- Rejected: every 6 hours with the weather (about 212 calls per place a day instead of 12, so about 47 places a day instead of 800); every 30 days (one more expiry rule for data that does not change).
 - Cost: if we change the radius or percentile, stored values must be recalculated.
 
 **Quota estimate.** One refresh is at most 3 calls (town, ski ground, sea), or 12 a day per place. 10,000 / 12 is about 800 places a day at worst, before one-off terrain lookups. Keep each request to 10 variables or fewer, because larger ones count as more than one call.
@@ -98,7 +98,7 @@ This is light evidence: a few guides and individual forum posts, not a survey. F
 - **Missing days.** A day without data has no score. With fewer than 3 scored days, the weekly score is null.
 - **Place search is live.** Only the weather and the chosen place are persisted; `searchPlaces` calls the geocoder each time.
 - **Ties** use a fixed activity order, so results are repeatable.
-- **Terrain sample** is 25 points per new place. The heights in question 8 were measured with 60, so recheck them.
+- **Terrain sample** is 50 points per new place. We planned 25, but that put Chamonix at 3285 m against 2863 m with 60 points. With 50 it is 2916 m, and Innsbruck is 2260 m.
 - **Language:** TypeScript.
 
 ### API sketch
