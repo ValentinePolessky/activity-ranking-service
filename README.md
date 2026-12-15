@@ -1,0 +1,40 @@
+# Activity ranking service
+
+A GraphQL service that takes a city or town and ranks how good the next 7 days will be for skiing, surfing, outdoor sightseeing and indoor sightseeing. Weather comes from [Open-Meteo](https://open-meteo.com/) and is stored in PostgreSQL, not fetched on every request.
+
+> **Status:** requirements and plan agreed; implementation not started. Setup steps will be added when there is something to run.
+
+## Documents
+
+| File | Read it for |
+|---|---|
+| [DECISIONS.md](DECISIONS.md) | Questions for the product manager, what was decided, why, and what was rejected |
+| [PLAN.md](PLAN.md) | The build, split into ten commits with tests and completion criteria |
+
+## How it works
+
+1. `searchPlaces` finds matching places, because names like "Springfield" are ambiguous.
+2. `activityRanking` takes the chosen place's ID. It uses stored weather if it is under 6 hours old; otherwise it fetches and saves a new forecast.
+3. Each activity gets a score from 0 to 100 per day, with reasons. Its weekly score is the average of its best 3 days.
+
+## Decisions that shape the results
+
+- **Scored for the average recreational visitor.** Surfing is best at 1-2 m waves and 0 above 4 m, a range taken from surf forums and a surf report guide. Days with waves of 2.5 m or more are flagged for experienced surfers only. This is **not safety advice**.
+- **Skiing is judged on nearby high ground**, not in the town. On 15 Dec 2026 Chamonix had 0.16 m of snow in town and 1.05 m at 2500 m.
+- **Impossible is not the same as bad.** Surfing in Denver is marked not applicable, not scored 0.
+- **Weather is stored; scores are calculated on read**, so a rule change applies at once.
+- **Outages are softened.** If Open-Meteo is down, data up to 24 hours old is served and marked stale.
+
+## Known limits
+
+- High ground does not prove that ski lifts exist, and surfing uses the sea point nearest the town, not a known surf spot.
+- Scoring thresholds are judgement calls, checked against a few guides and forum posts.
+- Designed for one server and a few hundred active places a day, within Open-Meteo's free tier.
+
+## Deliberately left out
+
+CI, authentication, rate limiting and metrics are not implemented, on purpose, to keep the task thin. They are known requirements for a production version, as are a paid Open-Meteo plan for commercial use and a shared lock between servers.
+
+## Attribution
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
