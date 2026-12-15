@@ -103,6 +103,8 @@ This is light evidence: a few guides and individual forum posts, not a survey. F
 
 ### API sketch
 
+The final schema is in [src/graphql/schema.ts](src/graphql/schema.ts). It adds `weatherCode` and `temperatureMaxC` to `Conditions`.
+
 ```graphql
 type Query {
   searchPlaces(name: String!): [Place!]!

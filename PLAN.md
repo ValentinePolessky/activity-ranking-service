@@ -1,5 +1,7 @@
 # Implementation plan
 
+**Status:** all ten commits are done.
+
 Ten commits. Each leaves the project working with its tests passing, and can be reviewed alone. The reasons behind the rules are in [DECISIONS.md](DECISIONS.md); "Q5" below means question 5 there.
 
 Order: scoring first, because it holds most of the judgement and needs no database or network. Then storage, then the Open-Meteo client, then the refresh logic that joins them, then the API.
@@ -86,6 +88,6 @@ test/          fake Open-Meteo and integration tests
 | Risk | Handling |
 |---|---|
 | Surf scores judge open-sea height, while surfers quote the breaking wave face | Accepted and documented. Check in commit 10; thresholds sit in one file. |
-| Indoor sightseeing wins too often with its base of 60 | Check in commit 10 and adjust the base if rankings look wrong |
+| Indoor sightseeing wins too often with its base of 60 | **Confirmed in commit 10:** it won in 4 of 5 places. Lowering the base needs a product decision; see the README. |
 | Terrain sampling uses up the free quota during development | Tests use the fake server; only commits 7 and 10 call the real API |
 | During an outage, each request waits for the timeout before using stale data | Accepted at this scale; a pause between retries is the next step |
